@@ -6,5 +6,12 @@ window.vocabManifest = [
     "file": "decks/字典09.js",
     "sourceFile": "字典09.csv",
     "totalCount": 208
+  },
+  {
+    "id": "字典10",
+    "name": "字典10",
+    "file": "decks/字典10.js",
+    "sourceFile": "字典10.csv",
+    "totalCount": 142
   }
 ];
