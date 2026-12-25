@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReadFrog 單字複習教室 — 字典09</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 頂部功能列（還原官方極簡白卡片風格） -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <!-- 左側：字典選擇器 ＋ SRS 進度膠囊計數器 -->
+      <div class="topbar-left">
+        <div class="deck-picker-wrap" title="切換複習字典">
+          <select id="deck-selector" class="deck-select" aria-label="選擇字典">
+            <option value="字典09">字典09</option>
+          </select>
+        </div>
+
+        <button type="button" id="srs-counter-pill" class="srs-pill" title="點擊檢視學習統計與篩選">
+          <span class="srs-num srs-new" id="count-new" title="新詞條">0</span>
+          <span class="srs-plus">+</span>
+          <span class="srs-num srs-learning" id="count-learning" title="學習中">0</span>
+          <span class="srs-plus">+</span>
+          <span class="srs-num srs-review" id="count-review" title="待複習／已掌握">0</span>
+        </button>
+
+        <!-- 視圖切換分段膠囊（精簡為二字，確保頂部單排不折行） -->
+        <nav class="view-tabs" aria-label="學習模式切換">
+          <button type="button" class="view-tab active" data-view="flashcard">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>字卡</span>
+          </button>
+          <button type="button" class="view-tab" data-view="list">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>清單</span>
+          </button>
+          <button type="button" class="view-tab" data-view="audio">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            <span>聽力</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- 右側：精簡撤銷按鈕與設定工具列 -->
+      <div class="topbar-right">
+        <button type="button" id="btn-undo" class="icon-btn" disabled title="撤銷上一步評分 (Ctrl+Z)" aria-label="撤銷">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+
+        <div class="dropdown-wrap">
+          <button type="button" id="btn-menu" class="icon-btn" title="功能設定與資料管理" aria-label="設定工具列">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+          </button>
+
+          <div id="settings-menu" class="dropdown-menu hidden">
+            <div class="menu-section-title">複習與朗誦開關</div>
+            <label class="menu-row menu-toggle">
+              <span>自動朗誦（0.5秒單字→1秒例句）</span>
+              <input type="checkbox" id="chk-auto-speak">
+            </label>
+            <label class="menu-row menu-toggle">
+              <span>答案常開（免按 Space 展開）</span>
+              <input type="checkbox" id="chk-always-reveal">
+            </label>
+            <label class="menu-row menu-toggle">
+              <span>顯示記憶技巧</span>
+              <input type="checkbox" id="chk-show-tips" checked>
+            </label>
+            <label class="menu-row menu-toggle">
+              <span>深色模式</span>
+              <input type="checkbox" id="chk-dark-mode">
+            </label>
+
+            <div class="menu-divider"></div>
+            <div class="menu-section-title">發音與篩選</div>
+            <div class="menu-row">
+              <span>發音口音</span>
+              <select id="select-accent" class="menu-select">
+                <option value="en-US">美式英文 (US)</option>
+                <option value="en-GB">英式英文 (UK)</option>
+              </select>
+            </div>
+            <div class="menu-row">
+              <span>語速 (<span id="rate-label">1.0x</span>)</span>
+              <input type="range" id="range-rate" min="0.6" max="1.4" step="0.1" value="1.0">
+            </div>
+            <div class="menu-row">
+              <span>難度篩選</span>
+              <select id="select-deck-level" class="menu-select">
+                <option value="ALL">全部難度</option>
+                <option value="A1">A1</option>
+                <option value="A2">A2</option>
+                <option value="B1">B1</option>
+                <option value="B2">B2</option>
+                <option value="C1">C1</option>
+              </select>
+            </div>
+
+            <div class="menu-divider"></div>
+            <div class="menu-section-title">資料與字典管理</div>
+            <button type="button" id="btn-import-csv" class="menu-btn">
+              <span>匯入新字典 CSV 檔（自動記憶）</span>
+            </button>
+            <input type="file" id="input-csv-file" accept=".csv" class="hidden">
+
+            <button type="button" id="btn-export-deck-js" class="menu-btn">
+              <span>下載目前字典為 decks/*.js</span>
+            </button>
+
+            <button type="button" id="btn-delete-custom-deck" class="menu-btn danger hidden">
+              <span>移除此瀏覽器自訂字典</span>
+            </button>
+
+            <button type="button" id="btn-export-progress" class="menu-btn">
+              <span>匯出所有學習進度 (JSON)</span>
+            </button>
+            <button type="button" id="btn-import-progress" class="menu-btn">
+              <span>匯入學習進度 (JSON)</span>
+            </button>
+            <input type="file" id="input-progress-file" accept=".json" class="hidden">
+
+            <button type="button" id="btn-reset-progress" class="menu-btn danger">
+              <span>重設目前字典複習紀錄</span>
+            </button>
+
+            <div class="menu-divider"></div>
+            <div class="menu-shortcuts">
+              快捷鍵：<code>Space</code> 翻牌 · <code>1~4</code> 評分 · <code>S</code> 單字 · <code>E</code> 例句 · <code>←/→</code> 切換 · <code>Ctrl+Z</code> 撤銷
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ================= 視圖 1：字卡複習模式 ================= -->
+    <section id="view-flashcard" class="view-section">
+      <div class="card-wrapper">
+        <!-- 主字卡 -->
+        <article class="flashcard" id="flashcard-body">
+          <!-- 卡片右上角進度序號與狀態標籤 -->
+          <div class="card-meta-top">
+            <span id="card-status-badge" class="status-tag status-new">新詞條</span>
+            <span id="card-index-label" class="index-label">#1 / 0</span>
+          </div>
+
+          <!-- 上半部：題目區 -->
+          <div class="card-front" id="card-front">
+            <div class="word-row">
+              <h1 id="fc-word" class="fc-word">chimney</h1>
+              <button type="button" id="btn-speak-word" class="speaker-btn speaker-lg" title="朗讀單字 (S)" aria-label="朗讀單字">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              </button>
+            </div>
+
+            <div class="sentence-row">
+              <p id="fc-sentence" class="fc-sentence"></p>
+              <button type="button" id="btn-speak-sentence" class="speaker-btn speaker-sm" title="朗讀例句 (E)" aria-label="朗讀例句">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 分隔線 -->
+          <div class="card-divider"></div>
+
+          <!-- 下半部：解答區（可展開／隱藏） -->
+          <div class="card-back" id="card-back">
+            <!-- 尚未翻牌的提示遮罩 -->
+            <div id="answer-placeholder" class="answer-placeholder">
+              <button type="button" id="btn-reveal-inline" class="reveal-hint-btn">
+                點擊此處或按 <kbd>Space</kbd> 顯示釋義與記憶技巧
+              </button>
+            </div>
+
+            <!-- 翻牌後的完整解答內容 -->
+            <div id="answer-content" class="answer-content hidden">
+              <div class="phonetic-row">
+                <span id="fc-phonetic" class="fc-phonetic"></span>
+                <span id="fc-pos" class="fc-pos"></span>
+                <span id="fc-level" class="cefr-badge"></span>
+                <span id="fc-definition" class="fc-definition"></span>
+              </div>
+
+              <p id="fc-sentence-trans" class="fc-sentence-trans"></p>
+
+              <!-- 記憶技巧區塊 -->
+              <div id="fc-tips-box" class="tips-box hidden">
+                <ul id="fc-tips-list" class="tips-list"></ul>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 底部互動與評分控制列 -->
+        <div class="flashcard-controls">
+          <div class="nav-row">
+            <button type="button" id="btn-prev-card" class="nav-btn" title="上一張 (←)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>上一張</span>
+            </button>
+
+            <!-- 未翻開：顯示答案主按鈕 -->
+            <div id="reveal-action-wrap" class="primary-action-wrap">
+              <button type="button" id="btn-show-answer" class="btn-primary-reveal">
+                <span>顯示答案</span>
+                <kbd>Space</kbd>
+              </button>
+            </div>
+
+            <!-- 翻開後：4 段 SRS 評分按鈕 -->
+            <div id="rating-action-wrap" class="rating-group hidden">
+              <button type="button" class="rate-btn rate-again" data-rating="1" title="快捷鍵 1">
+                <span class="rate-label">重來</span>
+                <span class="rate-sub">馬上重練 · 1</span>
+              </button>
+              <button type="button" class="rate-btn rate-hard" data-rating="2" title="快捷鍵 2">
+                <span class="rate-label">困難</span>
+                <span class="rate-sub">稍後複習 · 2</span>
+              </button>
+              <button type="button" class="rate-btn rate-good" data-rating="3" title="快捷鍵 3">
+                <span class="rate-label">良好</span>
+                <span class="rate-sub">穩健記憶 · 3</span>
+              </button>
+              <button type="button" class="rate-btn rate-easy" data-rating="4" title="快捷鍵 4">
+                <span class="rate-label">簡單</span>
+                <span class="rate-sub">已掌握 · 4</span>
+              </button>
+            </div>
+
+            <button type="button" id="btn-next-card" class="nav-btn" title="下一張 (→)">
+              <span>下一張</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 視圖 2：單字總覽清單模式 ================= -->
+    <section id="view-list" class="view-section hidden">
+      <div class="list-toolbar">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="list-search" placeholder="搜尋單字、中文釋義、例句或記憶技巧..." autocomplete="off">
+          <button type="button" id="btn-clear-search" class="clear-search hidden" title="清除搜尋">✕</button>
+        </div>
+
+        <div class="filter-group">
+          <div class="level-chips" id="list-level-chips">
+            <button type="button" class="chip active" data-level="ALL">全部</button>
+            <button type="button" class="chip" data-level="A1">A1</button>
+            <button type="button" class="chip" data-level="A2">A2</button>
+            <button type="button" class="chip" data-level="B1">B1</button>
+            <button type="button" class="chip" data-level="B2">B2</button>
+            <button type="button" class="chip" data-level="C1">C1</button>
+          </div>
+
+          <select id="list-status-filter" class="filter-select" aria-label="依狀態篩選">
+            <option value="ALL">所有狀態</option>
+            <option value="new">新詞條</option>
+            <option value="learning">學習中</option>
+            <option value="mastered">已掌握</option>
+          </select>
+
+          <select id="list-pos-filter" class="filter-select" aria-label="依詞性篩選">
+            <option value="ALL">所有詞性</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="list-summary-bar">
+        <span id="list-result-count">顯示 0 / 0 筆詞條</span>
+        <label class="inline-toggle">
+          <input type="checkbox" id="chk-list-hide-def">
+          <span>遮蔽中文（自我抽考）</span>
+        </label>
+      </div>
+
+      <div id="vocab-list-container" class="vocab-list-grid"></div>
+    </section>
+
+    <!-- ================= 視圖 3：聽力連播模式 ================= -->
+    <section id="view-audio" class="view-section hidden">
+      <div class="audio-studio">
+        <div class="audio-card">
+          <div class="audio-card-top">
+            <span id="audio-index-badge" class="index-label">#1 / 0</span>
+            <span id="audio-level-badge" class="cefr-badge"></span>
+          </div>
+
+          <h2 id="audio-word" class="audio-word">—</h2>
+          <div class="audio-meta">
+            <span id="audio-phonetic" class="fc-phonetic"></span>
+            <span id="audio-pos" class="fc-pos"></span>
+          </div>
+          <p id="audio-definition" class="audio-definition"></p>
+
+          <div class="audio-sentence-box">
+            <p id="audio-sentence" class="audio-sentence"></p>
+            <p id="audio-sentence-trans" class="audio-sentence-trans"></p>
+          </div>
+
+          <!-- 播放進度指示 -->
+          <div class="audio-status-line">
+            <span class="pulse-dot" id="audio-pulse-dot"></span>
+            <span id="audio-status-text">已就緒，按下播放開始聽力訓練</span>
+          </div>
+
+          <!-- 主播放控制按鈕 -->
+          <div class="audio-transport">
+            <button type="button" id="btn-audio-prev" class="transport-btn" title="上一首">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            </button>
+            <button type="button" id="btn-audio-play" class="transport-play-btn" title="開始／暫停連播">
+              <svg id="icon-play" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <svg id="icon-pause" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            </button>
+            <button type="button" id="btn-audio-next" class="transport-btn" title="下一首">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            </button>
+          </div>
+
+          <!-- 聽力連播參數設定 -->
+          <div class="audio-settings-grid">
+            <div class="audio-setting-item">
+              <label for="audio-mode-select">朗讀內容</label>
+              <select id="audio-mode-select" class="filter-select">
+                <option value="word_sentence">單字 ＋ 英文例句</option>
+                <option value="word_zh_sentence">單字 ＋ 中文釋義 ＋ 英文例句</option>
+                <option value="word_only">僅朗讀單字</option>
+              </select>
+            </div>
+            <div class="audio-setting-item">
+              <label for="audio-repeat-select">單字重複</label>
+              <select id="audio-repeat-select" class="filter-select">
+                <option value="1">1 次</option>
+                <option value="2" selected>2 次</option>
+                <option value="3">3 次</option>
+              </select>
+            </div>
+            <div class="audio-setting-item">
+              <label for="audio-interval-select">換題間隔</label>
+              <select id="audio-interval-select" class="filter-select">
+                <option value="1000">1 秒</option>
+                <option value="2000" selected>2 秒</option>
+                <option value="3000">3 秒</option>
+                <option value="5000">5 秒</option>
+              </select>
+            </div>
+            <div class="audio-setting-item">
+              <label for="audio-scope-select">播放範圍</label>
+              <select id="audio-scope-select" class="filter-select">
+                <option value="ALL">全部單字</option>
+                <option value="unmastered">僅尚未掌握</option>
+                <option value="A1">僅 A1</option>
+                <option value="A2">僅 A2</option>
+                <option value="B1">僅 B1</option>
+                <option value="B2">僅 B2</option>
+                <option value="C1">僅 C1</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 輕量提示 Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- 字典總目錄清單（由 build_vocab_data.py 產出於 decks/ 目錄） -->
+  <script src="decks/manifest.js"></script>
+  <!-- 核心教學與複習邏輯 -->
+  <script src="app.js"></script>
+</body>
+</html>
