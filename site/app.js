@@ -45,7 +45,7 @@
       autoSpeak: false,
       alwaysReveal: false,
       showTips: true,
-      deckLevel: "ALL",
+      deckLevels: ["A1", "A2", "B1", "B2", "C1", "C2"],
       lastDeckId: "",
     },
     listFilter: {
@@ -96,7 +96,8 @@
     chkAutoSpeak: document.getElementById("chk-auto-speak"),
     chkAlwaysReveal: document.getElementById("chk-always-reveal"),
     chkShowTips: document.getElementById("chk-show-tips"),
-    selectDeckLevel: document.getElementById("select-deck-level"),
+    btnDeckLevelAll: document.getElementById("btn-deck-level-all"),
+    deckLevelCheckboxes: document.querySelectorAll("#deck-level-checkboxes input[type='checkbox']"),
     btnImportCsv: document.getElementById("btn-import-csv"),
     inputCsvFile: document.getElementById("input-csv-file"),
     btnExportDeckJs: document.getElementById("btn-export-deck-js"),
@@ -562,11 +563,28 @@
   // =========================================================================
   // 牌組管理與 SRS 統計更新
   // =========================================================================
+  const ALL_CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+
+  function getSelectedDeckLevels() {
+    if (Array.isArray(state.settings.deckLevels) && state.settings.deckLevels.length > 0) {
+      return state.settings.deckLevels;
+    }
+    return ALL_CEFR_LEVELS.slice();
+  }
+
+  function syncDeckLevelCheckboxesUI() {
+    const selected = new Set(getSelectedDeckLevels());
+    el.deckLevelCheckboxes.forEach((chk) => {
+      chk.checked = selected.has(chk.value);
+    });
+  }
+
   function rebuildDeck(preserveItemId) {
-    const levelFilter = state.settings.deckLevel;
+    const selected = new Set(getSelectedDeckLevels());
     state.deck = state.vocab.filter((item) => {
-      if (levelFilter === "ALL") return true;
-      return item.level === levelFilter;
+      // 若該詞條無難度標記且全選時保留；否則比對勾選集合
+      if (!item.level) return selected.size === ALL_CEFR_LEVELS.length;
+      return selected.has(item.level);
     });
 
     if (state.deck.length === 0) {
@@ -848,9 +866,10 @@
   function jumpToFlashcardById(itemId) {
     const target = state.vocab.find((v) => v.id === itemId);
     if (!target) return;
-    if (state.settings.deckLevel !== "ALL" && target.level !== state.settings.deckLevel) {
-      state.settings.deckLevel = "ALL";
-      el.selectDeckLevel.value = "ALL";
+    const selected = getSelectedDeckLevels();
+    if (target.level && !selected.includes(target.level)) {
+      state.settings.deckLevels = Array.from(new Set(selected.concat(target.level)));
+      syncDeckLevelCheckboxesUI();
       saveSettings();
     }
     rebuildDeck(itemId);
@@ -1212,6 +1231,28 @@
       e.stopPropagation();
       el.settingsMenu.classList.toggle("hidden");
     });
+
+    // 設定選單內部分頁切換（複習設定 / 資料管理）
+    const menuTabs = el.settingsMenu.querySelectorAll(".menu-tab");
+    const menuPanels = {
+      prefs: document.getElementById("menu-panel-prefs"),
+      data: document.getElementById("menu-panel-data"),
+    };
+    menuTabs.forEach((tab) => {
+      tab.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const target = tab.dataset.menuTab;
+        menuTabs.forEach((t) => {
+          const isActive = t.dataset.menuTab === target;
+          t.classList.toggle("active", isActive);
+          t.setAttribute("aria-selected", String(isActive));
+        });
+        Object.entries(menuPanels).forEach(([key, panel]) => {
+          if (panel) panel.classList.toggle("hidden", key !== target);
+        });
+      });
+    });
+
     document.addEventListener("click", (e) => {
       if (!el.settingsMenu.contains(e.target) && e.target !== el.btnMenu) {
         el.settingsMenu.classList.add("hidden");
@@ -1244,14 +1285,41 @@
       renderFlashcard();
     });
 
-    el.selectDeckLevel.addEventListener("change", () => {
-      state.settings.deckLevel = el.selectDeckLevel.value;
-      saveSettings();
-      rebuildDeck();
-      state.isRevealed = state.settings.alwaysReveal;
-      renderFlashcard();
-      showToast(`字卡難度篩選：${state.settings.deckLevel === "ALL" ? "全部" : state.settings.deckLevel}`);
+    // 難度多選 Checkbox 篩選
+    el.deckLevelCheckboxes.forEach((chk) => {
+      chk.addEventListener("change", () => {
+        const checkedLevels = Array.from(el.deckLevelCheckboxes)
+          .filter((c) => c.checked)
+          .map((c) => c.value);
+
+        if (checkedLevels.length === 0) {
+          chk.checked = true;
+          showToast("請至少保留一個難度等級");
+          return;
+        }
+
+        state.settings.deckLevels = checkedLevels;
+        saveSettings();
+        rebuildDeck();
+        state.isRevealed = state.settings.alwaysReveal;
+        renderFlashcard();
+        const summary =
+          checkedLevels.length === ALL_CEFR_LEVELS.length ? "全部" : checkedLevels.join("、");
+        showToast(`字卡難度篩選：${summary}`);
+      });
     });
+
+    if (el.btnDeckLevelAll) {
+      el.btnDeckLevelAll.addEventListener("click", () => {
+        state.settings.deckLevels = ALL_CEFR_LEVELS.slice();
+        syncDeckLevelCheckboxesUI();
+        saveSettings();
+        rebuildDeck();
+        state.isRevealed = state.settings.alwaysReveal;
+        renderFlashcard();
+        showToast("字卡難度篩選：全部");
+      });
+    }
 
     // 匯入 CSV（自動持久化至 localStorage）
     el.btnImportCsv.addEventListener("click", () => {
@@ -1587,7 +1655,15 @@
     syncAutoSpeakUI();
     syncAlwaysRevealUI();
     el.chkShowTips.checked = state.settings.showTips !== false;
-    el.selectDeckLevel.value = state.settings.deckLevel || "ALL";
+    // 相容遷移舊版單選 deckLevel 設定
+    if (!Array.isArray(state.settings.deckLevels) || state.settings.deckLevels.length === 0) {
+      if (state.settings.deckLevel && state.settings.deckLevel !== "ALL") {
+        state.settings.deckLevels = [state.settings.deckLevel];
+      } else {
+        state.settings.deckLevels = ALL_CEFR_LEVELS.slice();
+      }
+    }
+    syncDeckLevelCheckboxesUI();
 
     bindEvents();
     renderDeckSelector();

@@ -316,22 +316,69 @@ kbd {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 280px;
+  width: 288px;
+  max-height: calc(100vh - 72px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-light) transparent;
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: 14px;
   box-shadow: var(--shadow-dropdown);
-  padding: 12px;
+  padding: 10px;
   z-index: 200;
 }
 
+.dropdown-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dropdown-menu::-webkit-scrollbar-thumb {
+  background: var(--border-light);
+  border-radius: 999px;
+}
+
+/* 設定選單頂部分頁切換 */
+.menu-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.menu-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 5px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.menu-tab:hover {
+  color: var(--text-primary);
+}
+
+.menu-tab.active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
 .menu-section-title {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--text-faint);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 4px 6px 6px;
+  padding: 2px 6px 4px;
 }
 
 .menu-row {
@@ -339,8 +386,8 @@ kbd {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 7px 6px;
-  font-size: 0.86rem;
+  padding: 5px 6px;
+  font-size: 0.84rem;
   color: var(--text-primary);
 }
 
@@ -360,6 +407,69 @@ kbd {
   background: var(--bg-subtle);
   color: var(--text-primary);
   font-size: 0.82rem;
+}
+
+/* 右上角設定選單：難度多選 Checkbox 區塊 */
+.menu-level-block {
+  padding: 6px 6px 4px;
+}
+
+.menu-level-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.menu-mini-btn {
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.menu-mini-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.menu-level-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.level-chk-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+  transition: var(--transition);
+}
+
+.level-chk-item:hover {
+  border-color: var(--text-faint);
+}
+
+.level-chk-item input[type="checkbox"] {
+  accent-color: var(--accent-primary);
+  cursor: pointer;
 }
 
 .menu-divider {
@@ -662,12 +772,14 @@ kbd {
 .cefr-B1 { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
 .cefr-B2 { background: #fffbeb; color: #b45309; border-color: #fde68a; }
 .cefr-C1 { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.cefr-C2 { background: #faf5ff; color: #7e22ce; border-color: #e9d5ff; }
 
 [data-theme="dark"] .cefr-A1 { background: rgba(20, 184, 166, 0.16); color: #2dd4bf; border-color: rgba(45, 212, 191, 0.3); }
 [data-theme="dark"] .cefr-A2 { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(52, 211, 153, 0.3); }
 [data-theme="dark"] .cefr-B1 { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border-color: rgba(96, 165, 250, 0.3); }
 [data-theme="dark"] .cefr-B2 { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(251, 191, 36, 0.3); }
 [data-theme="dark"] .cefr-C1 { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(248, 113, 113, 0.3); }
+[data-theme="dark"] .cefr-C2 { background: rgba(168, 85, 247, 0.16); color: #c084fc; border-color: rgba(192, 132, 252, 0.3); }
 
 .fc-definition {
   font-size: 1.1rem;

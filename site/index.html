@@ -58,79 +58,94 @@
           </button>
 
           <div id="settings-menu" class="dropdown-menu hidden">
-            <div class="menu-section-title">複習與朗誦開關</div>
-            <label class="menu-row menu-toggle">
-              <span>自動朗誦（0.5秒單字→1秒例句）</span>
-              <input type="checkbox" id="chk-auto-speak">
-            </label>
-            <label class="menu-row menu-toggle">
-              <span>答案常開（免按 Space 展開）</span>
-              <input type="checkbox" id="chk-always-reveal">
-            </label>
-            <label class="menu-row menu-toggle">
-              <span>顯示記憶技巧</span>
-              <input type="checkbox" id="chk-show-tips" checked>
-            </label>
-            <label class="menu-row menu-toggle">
-              <span>深色模式</span>
-              <input type="checkbox" id="chk-dark-mode">
-            </label>
-
-            <div class="menu-divider"></div>
-            <div class="menu-section-title">發音與篩選</div>
-            <div class="menu-row">
-              <span>發音口音</span>
-              <select id="select-accent" class="menu-select">
-                <option value="en-US">美式英文 (US)</option>
-                <option value="en-GB">英式英文 (UK)</option>
-              </select>
-            </div>
-            <div class="menu-row">
-              <span>語速 (<span id="rate-label">1.0x</span>)</span>
-              <input type="range" id="range-rate" min="0.6" max="1.4" step="0.1" value="1.0">
-            </div>
-            <div class="menu-row">
-              <span>難度篩選</span>
-              <select id="select-deck-level" class="menu-select">
-                <option value="ALL">全部難度</option>
-                <option value="A1">A1</option>
-                <option value="A2">A2</option>
-                <option value="B1">B1</option>
-                <option value="B2">B2</option>
-                <option value="C1">C1</option>
-              </select>
+            <div class="menu-tabs" role="tablist" aria-label="設定分頁">
+              <button type="button" class="menu-tab active" data-menu-tab="prefs" role="tab" aria-selected="true">複習設定</button>
+              <button type="button" class="menu-tab" data-menu-tab="data" role="tab" aria-selected="false">資料管理</button>
             </div>
 
-            <div class="menu-divider"></div>
-            <div class="menu-section-title">資料與字典管理</div>
-            <button type="button" id="btn-import-csv" class="menu-btn">
-              <span>匯入新字典 CSV 檔（自動記憶）</span>
-            </button>
-            <input type="file" id="input-csv-file" accept=".csv" class="hidden">
+            <!-- 分頁 1：複習設定 -->
+            <div id="menu-panel-prefs" class="menu-panel">
+              <div class="menu-section-title">複習與朗誦開關</div>
+              <label class="menu-row menu-toggle">
+                <span>自動朗誦（0.5秒單字→1秒例句）</span>
+                <input type="checkbox" id="chk-auto-speak">
+              </label>
+              <label class="menu-row menu-toggle">
+                <span>答案常開（免按 Space 展開）</span>
+                <input type="checkbox" id="chk-always-reveal">
+              </label>
+              <label class="menu-row menu-toggle">
+                <span>顯示記憶技巧</span>
+                <input type="checkbox" id="chk-show-tips" checked>
+              </label>
+              <label class="menu-row menu-toggle">
+                <span>深色模式</span>
+                <input type="checkbox" id="chk-dark-mode">
+              </label>
 
-            <button type="button" id="btn-export-deck-js" class="menu-btn">
-              <span>下載目前字典為 decks/*.js</span>
-            </button>
+              <div class="menu-divider"></div>
+              <div class="menu-section-title">發音與篩選</div>
+              <div class="menu-row">
+                <span>發音口音</span>
+                <select id="select-accent" class="menu-select">
+                  <option value="en-US">美式英文 (US)</option>
+                  <option value="en-GB">英式英文 (UK)</option>
+                </select>
+              </div>
+              <div class="menu-row">
+                <span>語速 (<span id="rate-label">1.0x</span>)</span>
+                <input type="range" id="range-rate" min="0.6" max="1.4" step="0.1" value="1.0">
+              </div>
+              <div class="menu-level-block">
+                <div class="menu-level-header">
+                  <span>難度篩選</span>
+                  <button type="button" id="btn-deck-level-all" class="menu-mini-btn">全選</button>
+                </div>
+                <div class="menu-level-grid" id="deck-level-checkboxes">
+                  <label class="level-chk-item"><input type="checkbox" value="A1" checked><span>A1</span></label>
+                  <label class="level-chk-item"><input type="checkbox" value="A2" checked><span>A2</span></label>
+                  <label class="level-chk-item"><input type="checkbox" value="B1" checked><span>B1</span></label>
+                  <label class="level-chk-item"><input type="checkbox" value="B2" checked><span>B2</span></label>
+                  <label class="level-chk-item"><input type="checkbox" value="C1" checked><span>C1</span></label>
+                  <label class="level-chk-item"><input type="checkbox" value="C2" checked><span>C2</span></label>
+                </div>
+              </div>
+            </div>
 
-            <button type="button" id="btn-delete-custom-deck" class="menu-btn danger hidden">
-              <span>移除此瀏覽器自訂字典</span>
-            </button>
+            <!-- 分頁 2：資料與字典管理 -->
+            <div id="menu-panel-data" class="menu-panel hidden">
+              <div class="menu-section-title">資料與字典管理</div>
+              <button type="button" id="btn-import-csv" class="menu-btn">
+                <span>匯入新字典 CSV 檔（自動記憶）</span>
+              </button>
+              <input type="file" id="input-csv-file" accept=".csv" class="hidden">
 
-            <button type="button" id="btn-export-progress" class="menu-btn">
-              <span>匯出所有學習進度 (JSON)</span>
-            </button>
-            <button type="button" id="btn-import-progress" class="menu-btn">
-              <span>匯入學習進度 (JSON)</span>
-            </button>
-            <input type="file" id="input-progress-file" accept=".json" class="hidden">
+              <button type="button" id="btn-export-deck-js" class="menu-btn">
+                <span>下載目前字典為 decks/*.js</span>
+              </button>
 
-            <button type="button" id="btn-reset-progress" class="menu-btn danger">
-              <span>重設目前字典複習紀錄</span>
-            </button>
+              <button type="button" id="btn-delete-custom-deck" class="menu-btn danger hidden">
+                <span>移除此瀏覽器自訂字典</span>
+              </button>
 
-            <div class="menu-divider"></div>
-            <div class="menu-shortcuts">
-              快捷鍵：<code>Space</code> 翻牌 · <code>1~4</code> 評分 · <code>S</code> 單字 · <code>E</code> 例句 · <code>←/→</code> 切換 · <code>Ctrl+Z</code> 撤銷
+              <div class="menu-divider"></div>
+              <div class="menu-section-title">學習進度備份</div>
+              <button type="button" id="btn-export-progress" class="menu-btn">
+                <span>匯出所有學習進度 (JSON)</span>
+              </button>
+              <button type="button" id="btn-import-progress" class="menu-btn">
+                <span>匯入學習進度 (JSON)</span>
+              </button>
+              <input type="file" id="input-progress-file" accept=".json" class="hidden">
+
+              <button type="button" id="btn-reset-progress" class="menu-btn danger">
+                <span>重設目前字典複習紀錄</span>
+              </button>
+
+              <div class="menu-divider"></div>
+              <div class="menu-shortcuts">
+                快捷鍵：<code>Space</code> 翻牌 · <code>1~4</code> 評分 · <code>S</code> 單字 · <code>E</code> 例句 · <code>←/→</code> 切換 · <code>Ctrl+Z</code> 撤銷
+              </div>
             </div>
           </div>
         </div>
@@ -260,6 +275,7 @@
             <button type="button" class="chip" data-level="B1">B1</button>
             <button type="button" class="chip" data-level="B2">B2</button>
             <button type="button" class="chip" data-level="C1">C1</button>
+            <button type="button" class="chip" data-level="C2">C2</button>
           </div>
 
           <select id="list-status-filter" class="filter-select" aria-label="依狀態篩選">
@@ -364,6 +380,7 @@
                 <option value="B1">僅 B1</option>
                 <option value="B2">僅 B2</option>
                 <option value="C1">僅 C1</option>
+                <option value="C2">僅 C2</option>
               </select>
             </div>
           </div>
