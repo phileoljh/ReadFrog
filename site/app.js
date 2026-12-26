@@ -152,6 +152,8 @@
     audioDefinition: document.getElementById("audio-definition"),
     audioSentence: document.getElementById("audio-sentence"),
     audioSentenceTrans: document.getElementById("audio-sentence-trans"),
+    audioTipsBox: document.getElementById("audio-tips-box"),
+    audioTipsList: document.getElementById("audio-tips-list"),
     audioPulseDot: document.getElementById("audio-pulse-dot"),
     audioStatusText: document.getElementById("audio-status-text"),
     btnAudioPrev: document.getElementById("btn-audio-prev"),
@@ -916,6 +918,22 @@
     el.audioDefinition.textContent = item.definition;
     el.audioSentence.innerHTML = formatSentence(item.sentence, item.forms, item.word, false);
     el.audioSentenceTrans.textContent = item.sentenceTrans || "";
+
+    // 同步顯示記憶技巧（字根字首、字源、搭配等），並遵循右上角「顯示記憶技巧」開關
+    if (el.audioTipsBox && el.audioTipsList) {
+      if (state.settings.showTips && Array.isArray(item.tips) && item.tips.length > 0) {
+        el.audioTipsList.innerHTML = item.tips
+          .map(
+            (t) =>
+              `<li><span class="tip-tag">${escapeHtml(t.label)}</span><span>${escapeHtml(t.content)}</span></li>`
+          )
+          .join("");
+        el.audioTipsBox.classList.remove("hidden");
+      } else {
+        el.audioTipsList.innerHTML = "";
+        el.audioTipsBox.classList.add("hidden");
+      }
+    }
   }
 
   function delayMs(ms) {
@@ -1283,6 +1301,7 @@
       state.settings.showTips = el.chkShowTips.checked;
       saveSettings();
       renderFlashcard();
+      if (state.currentView === "audio") renderAudioCard();
     });
 
     // 難度多選 Checkbox 篩選
